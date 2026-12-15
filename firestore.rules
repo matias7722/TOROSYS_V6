@@ -43,6 +43,100 @@ service cloud.firestore {
     }
 
     // ========================================
+    // FUNCIONES DE VALIDACIÓN
+    // ========================================
+
+    function estadoActivo(estado) {
+      return estado in [
+        'pendiente',
+        'preparando',
+        'lista'
+      ];
+    }
+
+    function estadoFinal(estado) {
+      return estado in [
+        'entregada',
+        'cancelada'
+      ];
+    }
+
+    function rutaMesa(idMesa) {
+      return /databases/$(database)/documents/mesas/$(idMesa);
+    }
+
+    function rutaComanda(idComanda) {
+      return /databases/$(database)/documents/comandas/$(idComanda);
+    }
+
+    function contadorValido() {
+      return request.resource.data.comandasActivas is int &&
+        request.resource.data.comandasActivas >= 0;
+    }
+
+    function incrementoValido(idMesa) {
+
+      let id = request.resource.data.ultimaComandaId;
+
+      return esMozo() &&
+        id is string &&
+        !exists(rutaComanda(id)) &&
+        existsAfter(rutaComanda(id)) &&
+        getAfter(rutaComanda(id)).data.idMesa == idMesa &&
+        getAfter(rutaComanda(id)).data.mozoId == request.auth.uid &&
+        getAfter(rutaComanda(id)).data.estado == 'pendiente' &&
+        resource.data.estado in ['libre', 'ocupada'] &&
+        request.resource.data.estado == 'ocupada' &&
+        request.resource.data.comandasActivas ==
+          resource.data.comandasActivas + 1;
+    }
+
+    function decrementoValido(idMesa) {
+
+      let id = request.resource.data.ultimaComandaId;
+
+      return (esMozo() || esAdmin()) &&
+        id is string &&
+        exists(rutaComanda(id)) &&
+        existsAfter(rutaComanda(id)) &&
+        get(rutaComanda(id)).data.idMesa == idMesa &&
+        getAfter(rutaComanda(id)).data.idMesa == idMesa &&
+        estadoActivo(get(rutaComanda(id)).data.estado) &&
+        estadoFinal(getAfter(rutaComanda(id)).data.estado) &&
+        resource.data.estado == 'ocupada' &&
+        request.resource.data.estado == 'ocupada' &&
+        request.resource.data.comandasActivas ==
+          resource.data.comandasActivas - 1;
+    }
+
+    function liberarMesaValida() {
+
+      return (esMozo() || esAdmin()) &&
+        resource.data.estado == 'ocupada' &&
+        resource.data.comandasActivas == 0 &&
+        request.resource.data.estado == 'libre' &&
+        request.resource.data.comandasActivas == 0 &&
+        request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['estado', 'actualizadoEn']) &&
+        request.resource.data.actualizadoEn == request.time;
+    }
+
+    function cambioContadorMesa(idMesa, idComanda, cambio) {
+
+      let anterior = get(rutaMesa(idMesa)).data;
+      let posterior = getAfter(rutaMesa(idMesa)).data;
+
+      return posterior.comandasActivas is int &&
+        posterior.comandasActivas >= 0 &&
+        posterior.comandasActivas ==
+          anterior.comandasActivas + cambio &&
+        posterior.ultimaComandaId == idComanda &&
+        posterior.estado == 'ocupada' &&
+        posterior.actualizadoEn == request.time;
+    }
+
+    // ========================================
     // GESTIÓN DE USUARIOS
     // ========================================
 
@@ -64,25 +158,80 @@ service cloud.firestore {
 
       allow read: if personalAutorizado();
 
-      allow create, delete: if esAdmin();
+      allow create: if esAdmin() &&
+        contadorValido() &&
+        request.resource.data.comandasActivas == 0 &&
+        request.resource.data.estado in [
+          'libre',
+          'reservada'
+        ];
 
-      allow update: if esAdmin() ||
+      allow delete: if esAdmin() &&
+        resource.data.comandasActivas == 0 &&
+        resource.data.estado == 'libre';
+
+      allow update: if
+
+        // Registrar o finalizar una comanda
 
         (
-          esMozo() &&
+          personalAutorizado() &&
+          contadorValido() &&
 
           request.resource.data.diff(resource.data)
             .affectedKeys()
-            .hasOnly(['estado', 'actualizadoEn']) &&
+            .hasOnly([
+              'estado',
+              'comandasActivas',
+              'ultimaComandaId',
+              'actualizadoEn'
+            ]) &&
 
-          resource.data.estado in [
-            'libre',
-            'ocupada'
-          ] &&
+          request.resource.data.actualizadoEn == request.time &&
 
-          request.resource.data.estado == 'ocupada' &&
+          (
+            incrementoValido(idMesa) ||
+            decrementoValido(idMesa)
+          )
+        )
 
-          request.resource.data.actualizadoEn == request.time
+        ||
+
+        // Liberar mesa sin comandas activas
+
+        liberarMesaValida()
+
+        ||
+
+        // Administración de datos de la mesa
+
+        (
+          esAdmin() &&
+          contadorValido() &&
+
+          request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'nombre',
+              'numero',
+              'estado',
+              'actualizadoEn'
+            ]) &&
+
+          request.resource.data.actualizadoEn == request.time &&
+
+          (
+            request.resource.data.estado ==
+              resource.data.estado
+
+            ||
+
+            (
+              resource.data.comandasActivas == 0 &&
+              resource.data.estado in ['libre', 'reservada'] &&
+              request.resource.data.estado in ['libre', 'reservada']
+            )
+          )
         );
     }
 
@@ -141,12 +290,14 @@ service cloud.firestore {
         request.resource.data.actualizadoEn == request.time &&
 
         get(
-          /databases/$(database)/documents/mesas/$(request.resource.data.idMesa)
+          rutaMesa(request.resource.data.idMesa)
         ).data.estado in ['libre', 'ocupada'] &&
 
-        getAfter(
-          /databases/$(database)/documents/mesas/$(request.resource.data.idMesa)
-        ).data.estado == 'ocupada';
+        cambioContadorMesa(
+          request.resource.data.idMesa,
+          idComanda,
+          1
+        );
 
       // Actualizar estado de una comanda
 
@@ -186,7 +337,13 @@ service cloud.firestore {
             esMozo() &&
             resource.data.mozoId == request.auth.uid &&
             resource.data.estado == 'lista' &&
-            request.resource.data.estado == 'entregada'
+            request.resource.data.estado == 'entregada' &&
+
+            cambioContadorMesa(
+              resource.data.idMesa,
+              idComanda,
+              -1
+            )
           )
 
           ||
@@ -197,7 +354,13 @@ service cloud.firestore {
             esMozo() &&
             resource.data.mozoId == request.auth.uid &&
             resource.data.estado == 'pendiente' &&
-            request.resource.data.estado == 'cancelada'
+            request.resource.data.estado == 'cancelada' &&
+
+            cambioContadorMesa(
+              resource.data.idMesa,
+              idComanda,
+              -1
+            )
           )
 
           ||
@@ -210,7 +373,13 @@ service cloud.firestore {
               'pendiente',
               'preparando'
             ] &&
-            request.resource.data.estado == 'cancelada'
+            request.resource.data.estado == 'cancelada' &&
+
+            cambioContadorMesa(
+              resource.data.idMesa,
+              idComanda,
+              -1
+            )
           )
 
         );
