@@ -1,1 +1,312 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TOROSYS V6.0 | Administración</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: #ffffff;
+        }
+
+        header {
+            background: #1f2937;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 2px solid #d4a34c;
+        }
+
+        header h1 {
+            color: #d4a34c;
+            font-size: 25px;
+            margin: 0;
+        }
+
+        header p {
+            color: #9ca3af;
+            font-size: 14px;
+            margin: 8px 0 0;
+        }
+
+        button {
+            background: #d4a34c;
+            color: #111827;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #e5b85e;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .bienvenida {
+            margin-bottom: 30px;
+        }
+
+        .bienvenida p {
+            color: #9ca3af;
+        }
+
+        .rol {
+            display: inline-block;
+            background: #374151;
+            color: #d4a34c;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .modulos {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .tarjeta {
+            background: #1f2937;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #374151;
+        }
+
+        .tarjeta h3 {
+            color: #d4a34c;
+            margin-top: 0;
+        }
+
+        .tarjeta p {
+            color: #9ca3af;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .estado {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        footer {
+            text-align: center;
+            color: #9ca3af;
+            padding: 25px;
+            font-size: 12px;
+        }
+
+        #cargando {
+            text-align: center;
+            padding: 50px;
+            color: #d4a34c;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="cargando" role="status">
+        Verificando acceso...
+    </div>
+
+    <div id="panel" hidden>
+
+        <header>
+            <div>
+                <h1>TOROSYS V6.0</h1>
+                <p>Panel de administración | TOROTORO</p>
+            </div>
+
+            <button id="btnCerrarSesion">
+                CERRAR SESIÓN
+            </button>
+        </header>
+
+        <main>
+
+            <section class="bienvenida">
+
+                <span class="rol">
+                    ADMINISTRADOR
+                </span>
+
+                <h2 id="bienvenida">
+                    Bienvenido, Administrador
+                </h2>
+
+                <p>
+                    Sistema de gestión del restaurante TOROTORO.
+                </p>
+
+                <p id="correoUsuario"></p>
+
+            </section>
+
+            <section class="modulos">
+
+                <article class="tarjeta">
+                    <h3>Gestión de usuarios</h3>
+                    <p>
+                        Administración de usuarios,
+                        roles y permisos del sistema.
+                    </p>
+                    <span class="estado">
+                        Pendiente de integración
+                    </span>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Gestión de mesas</h3>
+                    <p>
+                        Administración y supervisión
+                        de las mesas del restaurante.
+                    </p>
+                    <span class="estado">
+                        Pendiente de integración
+                    </span>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Gestión de comandas</h3>
+                    <p>
+                        Supervisión de pedidos y
+                        seguimiento de comandas.
+                    </p>
+                    <span class="estado">
+                        Pendiente de integración
+                    </span>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Reportes</h3>
+                    <p>
+                        Consulta de información
+                        operativa del restaurante.
+                    </p>
+                    <span class="estado">
+                        Pendiente de integración
+                    </span>
+                </article>
+
+            </section>
+
+        </main>
+
+        <footer>
+            © 2026 TOROSYS V6.0 — TOROTORO
+        </footer>
+
+    </div>
+
+    <script type="module">
+
+        import { auth } from "./js/firebase-config.js";
+
+        import {
+            obtenerPerfil,
+            cerrarSesion
+        } from "./js/auth.js";
+
+        import {
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+        const destinos = new Map([
+            ["mozo", "mozo.html"],
+            ["cocina", "cocina.html"]
+        ]);
+
+        const panel = document.getElementById("panel");
+        const cargando = document.getElementById("cargando");
+
+        onAuthStateChanged(auth, async (usuario) => {
+
+            panel.hidden = true;
+            cargando.hidden = false;
+
+            if (!usuario) {
+                window.location.replace("index.html");
+                return;
+            }
+
+            try {
+
+                const perfil = await obtenerPerfil(usuario.uid);
+
+                if (perfil.activo !== true) {
+                    await cerrarSesion();
+                    return;
+                }
+
+                if (perfil.rol !== "admin") {
+
+                    const destino = destinos.get(perfil.rol);
+
+                    if (destino) {
+                        window.location.replace(destino);
+                    } else {
+                        await cerrarSesion();
+                    }
+
+                    return;
+                }
+
+                document.getElementById("bienvenida").textContent =
+                    `Bienvenido, ${perfil.nombre || "Administrador"}`;
+
+                document.getElementById("correoUsuario").textContent =
+                    perfil.correo || usuario.email || "";
+
+                cargando.hidden = true;
+                panel.hidden = false;
+
+            } catch (error) {
+
+                console.error("Acceso denegado:", error);
+
+                cargando.textContent = "No se pudo verificar el acceso.";
+
+                await cerrarSesion();
+
+            }
+
+        });
+
+        document.getElementById("btnCerrarSesion")
+            .addEventListener("click", async () => {
+
+                try {
+                    await cerrarSesion();
+                } catch (error) {
+                    console.error(error);
+                    alert("No se pudo cerrar sesión.");
+                }
+
+            });
+
+    </script>
+
+</body>
+</html>
+
