@@ -1,4 +1,3 @@
-
 import { db, auth } from "./firebase-config.js";
 
 import {
@@ -255,4 +254,3 @@ export async function actualizarEstadoComanda(
     });
 
 }
-
