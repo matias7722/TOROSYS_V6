@@ -1,4 +1,3 @@
-
 import { db } from "./firebase-config.js";
 
 import {
@@ -102,4 +101,3 @@ export async function actualizarEstadoMesa(
     });
 
 }
-
