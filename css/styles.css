@@ -1,0 +1,15 @@
+/* TOROSYS V6.0 */
+/* Estilos generales del sistema */
+
+:root {
+    --color-primary: #922D2D;
+    --color-secondary: #D4AF37;
+    --color-dark: #1C1C1C;
+    --color-light: #F5F5F5;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--color-light);
+}
