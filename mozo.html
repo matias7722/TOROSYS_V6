@@ -338,6 +338,9 @@ button.estado:disabled {
     }
 }
 
+        .producto-fila { display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:8px; margin-bottom:10px; }
+    #estadoConexion { color:#d1d5db; overflow-wrap:anywhere; }
+    @media(max-width:600px) { .producto-fila { grid-template-columns:1fr 1fr; } }
     </style>
 </head>
 
@@ -471,6 +474,7 @@ button.estado:disabled {
 
 </section>
 
+<p id="estadoConexion" role="status" aria-live="polite"></p>
 <section id="contenidoModulo" hidden></section>
 
             <section class="aviso">
@@ -490,200 +494,159 @@ button.estado:disabled {
     </div>
 
     <script type="module">
+import { auth, db } from './js/firebase-config.js';
+import { obtenerPerfil, cerrarSesion } from './js/auth.js';
+import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { collection, query, where, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { ESTADOS_MESA } from './js/mesas.js';
+import { ESTADOS_COMANDA, crearComanda, actualizarEstadoComanda } from './js/comandas.js';
 
-        import { auth } from "./js/firebase-config.js";
-
-        import {
-            obtenerPerfil,
-            cerrarSesion
-        } from "./js/auth.js";
-
-        import {
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-// Módulo de gestión de mesas
-import {
-    ESTADOS_MESA,
-    obtenerMesas
-} from "./js/mesas.js";
-
-// Módulo de gestión de comandas
-import {
-    ESTADOS_COMANDA,
-    crearComanda,
-    obtenerComandas,
-    escucharComandas,
-    actualizarEstadoComanda
-} from "./js/comandas.js";
-
-        const panel = document.getElementById("panel");
-
-        const verificacion =
-            document.getElementById("verificacion");
-
-        const nombreUsuario =
-            document.getElementById("nombreUsuario");
-
-        const saludo =
-            document.getElementById("saludo");
-
-        const btnSalir =
-            document.getElementById("btnSalir");
-// Indicadores del panel del mozo
-const mesasDisponibles =
-    document.getElementById("mesasDisponibles");
-
-const mesasOcupadas =
-    document.getElementById("mesasOcupadas");
-
-const comandasActivas =
-    document.getElementById("comandasActivas");
-
-const pedidosListos =
-    document.getElementById("pedidosListos");
-
-// Botones de los módulos
-const btnMesas =
-    document.getElementById("btnMesas");
-
-const btnNuevaComanda =
-    document.getElementById("btnNuevaComanda");
-
-const btnMisComandas =
-    document.getElementById("btnMisComandas");
-
-const btnSeguimiento =
-    document.getElementById("btnSeguimiento");
-
-// Contenedor dinámico
-const contenidoModulo =
-    document.getElementById("contenidoModulo");
-
-// Datos del panel
-let mesasActuales = [];
-let comandasActuales = [];
-let cancelarEscuchaComandas = null;
-        const destinos = new Map([
-            ["admin", "admin.html"],
-            ["cocina", "cocina.html"]
-        ]);
-// Actualizar indicadores del panel
-function actualizarIndicadores() {
-
-    mesasDisponibles.textContent =
-        mesasActuales.filter(
-            mesa => mesa.estado === ESTADOS_MESA.LIBRE
-        ).length;
-
-    mesasOcupadas.textContent =
-        mesasActuales.filter(
-            mesa => mesa.estado === ESTADOS_MESA.OCUPADA
-        ).length;
-
-    comandasActivas.textContent =
-        comandasActuales.filter(
-            comanda =>
-                comanda.estado === ESTADOS_COMANDA.PENDIENTE ||
-                comanda.estado === ESTADOS_COMANDA.PREPARANDO ||
-                comanda.estado === ESTADOS_COMANDA.LISTA
-        ).length;
-
-    pedidosListos.textContent =
-        comandasActuales.filter(
-            comanda => comanda.estado === ESTADOS_COMANDA.LISTA
-        ).length;
-
+const $ = id => document.getElementById(id);
+const panel = $('panel'), verificacion = $('verificacion'), contenido = $('contenidoModulo');
+const botones = ['btnMesas','btnNuevaComanda','btnMisComandas','btnSeguimiento'];
+const destinos = new Map([['admin','admin.html'],['cocina','cocina.html']]);
+const activos = [ESTADOS_COMANDA.PENDIENTE, ESTADOS_COMANDA.PREPARANDO, ESTADOS_COMANDA.LISTA];
+let mesas = [], comandas = [], uid = null, version = 0, modulo = '', escuchas = [], guardando = false;
+let mesasOK = false, comandasOK = false, errorMesas = '', errorComandas = '';
+const dinero = n => 'S/ ' + Number(n || 0).toFixed(2);
+function nodo(tag, texto, clase) {
+    const e = document.createElement(tag);
+    if (texto != null) e.textContent = texto;
+    if (clase) e.className = clase;
+    return e;
 }
-        onAuthStateChanged(auth, async (usuario) => {
-
-            panel.hidden = true;
-            verificacion.hidden = false;
-
-            if (!usuario) {
-
-                window.location.replace("index.html");
-                return;
-
-            }
-
-            try {
-
-                const perfil =
-                    await obtenerPerfil(usuario.uid);
-
-                if (perfil.activo !== true) {
-
-                    await cerrarSesion();
-                    return;
-
-                }
-
-                if (perfil.rol !== "mozo") {
-
-                    const destino =
-                        destinos.get(perfil.rol);
-
-                    if (destino) {
-
-                        window.location.replace(destino);
-
-                    } else {
-
-                        await cerrarSesion();
-
-                    }
-
-                    return;
-
-                }
-
-                if (auth.currentUser?.uid !== usuario.uid) {
-                    return;
-                }
-
-                nombreUsuario.textContent =
-                    perfil.nombre || "Mozo";
-
-                saludo.textContent =
-                    "Bienvenido, " + (perfil.nombre || "Mozo");
-
-                verificacion.hidden = true;
-                panel.hidden = false;
-
-                console.log("Acceso autorizado: mozo");
-
-            } catch (error) {
-
-                console.error("Acceso denegado:", error);
-
-                await cerrarSesion();
-
-            }
-
-        });
-
-        btnSalir.addEventListener("click", async () => {
-
-            try {
-
-                btnSalir.disabled = true;
-
-                await cerrarSesion();
-
-            } catch (error) {
-
-                console.error(error);
-
-                alert("No se pudo cerrar la sesión.");
-
-                btnSalir.disabled = false;
-
-            }
-
-        });
+function boton(texto, accion) {
+    const b = nodo('button', texto, 'estado'); b.type = 'button'; b.addEventListener('click', accion); return b;
+}
+function aviso(texto) { $('estadoConexion').textContent = texto; }
+function limpiar() {
+    for (const cancelar of escuchas.splice(0)) cancelar();
+    uid = null; mesas = []; comandas = []; mesasOK = comandasOK = false;
+    errorMesas = errorComandas = ''; modulo = ''; guardando = false;
+    contenido.replaceChildren(); contenido.hidden = true; actualizarIndicadores();
+}
+function actualizarIndicadores() {
+    $('mesasDisponibles').textContent = mesasOK ? mesas.filter(m => m.estado === ESTADOS_MESA.LIBRE).length : '—';
+    $('mesasOcupadas').textContent = mesasOK ? mesas.filter(m => m.estado === ESTADOS_MESA.OCUPADA).length : '—';
+    $('comandasActivas').textContent = comandasOK ? comandas.filter(c => activos.includes(c.estado)).length : '—';
+    $('pedidosListos').textContent = comandasOK ? comandas.filter(c => c.estado === ESTADOS_COMANDA.LISTA).length : '—';
+    aviso([errorMesas,errorComandas].filter(Boolean).join(' | ') || (mesasOK && comandasOK ? 'Datos sincronizados con Firebase.' : 'Cargando datos de Firebase…'));
+}
+const nombreMesa = m => m.nombre || (m.numero != null ? 'Mesa ' + m.numero : m.id);
+const disponible = m => [ESTADOS_MESA.LIBRE,ESTADOS_MESA.OCUPADA].includes(m.estado);
+function abrir(tipo, idMesa = '') {
+    if (!uid || guardando) return;
+    modulo = tipo; contenido.hidden = false; contenido.replaceChildren();
+    const titulos = {mesas:'Gestión de mesas', nueva:'Nueva comanda', mis:'Mis comandas', seguimiento:'Seguimiento de pedidos'};
+    contenido.append(nodo('h2',titulos[tipo]));
+    if (tipo === 'mesas') mostrarMesas();
+    else if (tipo === 'nueva') formulario(idMesa);
+    else mostrarComandas(tipo === 'seguimiento');
+}
+function mostrarMesas() {
+    if (!mesasOK) { contenido.append(nodo('p',errorMesas || 'Cargando mesas…')); return; }
+    if (!mesas.length) { contenido.append(nodo('p','No hay mesas registradas.')); return; }
+    const lista = nodo('div',null,'lista-mesas');
+    for (const m of mesas) {
+        const card = nodo('article',null,'mesa-card');
+        if (Object.values(ESTADOS_MESA).includes(m.estado)) card.classList.add(m.estado);
+        card.append(nodo('h3',nombreMesa(m)),nodo('p',m.estado || 'Sin estado'));
+        if (disponible(m)) card.append(boton('Registrar pedido',() => abrir('nueva',m.id)));
+        lista.append(card);
+    }
+    contenido.append(lista);
+}
+function formulario(idMesa) {
+    const form = nodo('form',null,'formulario-comanda');
+    const select = nodo('select'); select.required = true; select.id = 'mesaComanda';
+    const etiqueta = nodo('label','Mesa'); etiqueta.htmlFor = select.id;
+    form.append(etiqueta,select);
+    function opciones() {
+        const anterior = select.value || idMesa; idMesa = '';
+        select.replaceChildren(new Option('Selecciona una mesa',''));
+        if (mesasOK) for (const m of mesas.filter(disponible)) select.add(new Option(nombreMesa(m),m.id));
+        select.value = anterior; if (select.selectedIndex < 0) select.selectedIndex = 0;
+    }
+    opciones(); select.actualizarOpciones = opciones;
+    const filas = nodo('div');
+    function agregar() {
+        const fila = nodo('div',null,'producto-fila');
+        const nombre = nodo('input'); nombre.placeholder = 'Producto'; nombre.required = true; nombre.setAttribute('aria-label','Producto');
+        const cantidad = nodo('input'); cantidad.type = 'number'; cantidad.min = '1'; cantidad.step = '1'; cantidad.value = '1'; cantidad.required = true; cantidad.setAttribute('aria-label','Cantidad');
+        const precio = nodo('input'); precio.type = 'number'; precio.min = '0'; precio.step = '0.01'; precio.required = true; precio.placeholder = 'Precio unitario'; precio.setAttribute('aria-label','Precio unitario en soles');
+        fila.append(nombre,cantidad,precio,boton('Quitar',() => { if (filas.children.length > 1) fila.remove(); totalizar(); })); filas.append(fila);
+    }
+    const total = nodo('p','Total: S/ 0.00');
+    function productos() { return [...filas.children].map(f => ({nombre:f.children[0].value.trim(),cantidad:Number(f.children[1].value),precio:Number(f.children[2].value)})); }
+    function totalizar() { total.textContent = 'Total: ' + dinero(productos().reduce((s,p)=>s+Math.round(p.cantidad*p.precio*100)/100,0)); }
+    agregar(); filas.addEventListener('input',totalizar);
+    const obs = nodo('textarea'); obs.placeholder = 'Observaciones del pedido'; obs.setAttribute('aria-label','Observaciones');
+    const enviar = nodo('button','Enviar a cocina','estado'); enviar.type = 'submit';
+    const mensaje = nodo('p'); mensaje.setAttribute('role','status');
+    form.append(filas,boton('Agregar producto',agregar),obs,total,enviar,mensaje);
+    form.addEventListener('submit',async e => {
+        e.preventDefault(); if (guardando || !uid) return;
+        if (!mesasOK || !mesas.some(m=>m.id===select.value && disponible(m))) { mensaje.textContent='Selecciona una mesa disponible u ocupada.'; return; }
+        const items = productos(); if (items.some(p=>!p.nombre || !Number.isInteger(p.cantidad) || p.cantidad<1 || !Number.isFinite(p.precio) || p.precio<0)) { mensaje.textContent='Revisa los productos.'; return; }
+        const v = version; guardando = true; const controles = [...form.querySelectorAll('input,select,textarea,button')]; controles.forEach(c=>c.disabled=true);
+        try { await crearComanda(select.value,items,obs.value); if(v!==version)return; guardando=false; abrir('mis'); aviso('Comanda registrada correctamente.'); }
+        catch(error) { if(v!==version)return; console.error(error); mensaje.textContent='No se pudo registrar: '+error.message; }
+        finally { if(v===version){guardando=false; controles.forEach(c=>c.disabled=false); } }
+    });
+    contenido.append(form);
+}
+function mostrarComandas(soloActivas) {
+    if (!comandasOK) { contenido.append(nodo('p',errorComandas || 'Cargando comandas…')); return; }
+    const lista = comandas.filter(c=>!soloActivas || activos.includes(c.estado)).sort((a,b)=>(b.creadoEn?.seconds||0)-(a.creadoEn?.seconds||0));
+    if (!lista.length) { contenido.append(nodo('p','No hay comandas para mostrar.')); return; }
+    for (const c of lista) {
+        const card = nodo('article',null,'comanda-card');
+        const mesa = mesas.find(m=>m.id===c.idMesa);
+        card.append(nodo('h3',mesa ? nombreMesa(mesa) : 'Mesa '+c.idMesa),nodo('p','Estado: '+c.estado),nodo('p','Comanda: '+c.id));
+        const ul = nodo('ul'); for(const p of c.productos || []) ul.append(nodo('li',`${p.cantidad} × ${p.nombre} — ${dinero(p.subtotal ?? p.cantidad*p.precio)}`));
+        card.append(ul,nodo('p','Total: '+dinero(c.total)));
+        if(c.observaciones) card.append(nodo('p','Observaciones: '+c.observaciones));
+        if(c.estado===ESTADOS_COMANDA.LISTA) {
+            const b=boton('Marcar como entregada',async()=>{ if(!uid || b.disabled)return; if(!confirm('¿Confirmas la entrega del pedido?'))return; const v=version; b.disabled=true; try{await actualizarEstadoComanda(c.id,ESTADOS_COMANDA.ENTREGADA);}catch(e){if(v===version){aviso('No se pudo actualizar: '+e.message);b.disabled=false;}} }); card.append(b);
+        }
+        contenido.append(card);
+    }
+}
+function refrescar() {
+    actualizarIndicadores();
+    if (modulo === 'nueva') { if(!guardando) $('mesaComanda')?.actualizarOpciones?.(); }
+    else if(modulo) abrir(modulo);
+}
+function conectar(v) {
+    const escuchar = (ref, tipo) => onSnapshot(ref,snap=>{
+        if(v!==version)return;
+        const datos=snap.docs.map(d=>({...d.data(),id:d.id}));
+        if(tipo==='mesas'){mesas=datos;mesasOK=true;errorMesas='';}else{comandas=datos;comandasOK=true;errorComandas='';}
+        refrescar();
+    },error=>{
+        if(v!==version)return; console.error(error);
+        if(tipo==='mesas'){mesasOK=false;errorMesas='No se pudieron consultar las mesas: '+error.message;}else{comandasOK=false;errorComandas='No se pudieron consultar las comandas: '+error.message;}
+        refrescar();
+    });
+    escuchas.push(escuchar(collection(db,'mesas'),'mesas'));
+    // La consulta limita los pedidos al mozo autenticado desde Firestore.
+    escuchas.push(escuchar(query(collection(db,'comandas'),where('mozoId','==',uid)),'comandas'));
+}
+for(const [i,tipo] of ['mesas','nueva','mis','seguimiento'].entries()) $(botones[i]).addEventListener('click',()=>abrir(tipo));
+onAuthStateChanged(auth,async usuario=>{
+    const v=++version; limpiar(); panel.hidden=true; verificacion.hidden=false;
+    if(!usuario){location.replace('index.html');return;}
+    try{
+        const perfil=await obtenerPerfil(usuario.uid);
+        if(v!==version || auth.currentUser?.uid!==usuario.uid)return;
+        if(perfil?.activo!==true){await cerrarSesion();return;}
+        if(perfil.rol!=='mozo'){const destino=destinos.get(perfil.rol);if(destino)location.replace(destino);else await cerrarSesion();return;}
+        uid=usuario.uid; $('nombreUsuario').textContent=perfil.nombre||'Mozo'; $('saludo').textContent='Bienvenido, '+(perfil.nombre||'Mozo');
+        verificacion.hidden=true;panel.hidden=false; conectar(v);
+    }catch(error){if(v!==version)return;console.error(error);limpiar();panel.hidden=true;verificacion.hidden=false;verificacion.textContent='No se pudo verificar o iniciar el panel.';try{await cerrarSesion();}catch(e){console.error(e);}}
+});
+$('btnSalir').addEventListener('click',async()=>{const b=$('btnSalir');b.disabled=true;try{await cerrarSesion();}catch(e){console.error(e);alert('No se pudo cerrar la sesión.');b.disabled=false;}});
 
     </script>
-
 </body>
 </html>
