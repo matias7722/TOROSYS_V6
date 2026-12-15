@@ -341,6 +341,11 @@ button.estado:disabled {
         .producto-fila { display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:8px; margin-bottom:10px; }
     #estadoConexion { color:#d1d5db; overflow-wrap:anywhere; }
     @media(max-width:600px) { .producto-fila { grid-template-columns:1fr 1fr; } }
+        .mesa-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+        .mesa-contador { color: #e8c66a; font-size: 24px; font-weight: bold; margin: 8px 0; }
+        button.liberar { background: #166534; border-color: #22c55e; color: #dcfce7; }
+        button.liberar:not(:disabled):hover { background: #15803d; color: white; }
+        .mesa-nota { font-size: 12px; color: #d1d5db; }
     </style>
 </head>
 
@@ -498,7 +503,7 @@ import { auth, db } from './js/firebase-config.js';
 import { obtenerPerfil, cerrarSesion } from './js/auth.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import { collection, query, where, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-import { ESTADOS_MESA } from './js/mesas.js';
+import { ESTADOS_MESA, liberarMesa } from './js/mesas.js';
 import { ESTADOS_COMANDA, crearComanda, actualizarEstadoComanda } from './js/comandas.js';
 
 const $ = id => document.getElementById(id);
@@ -507,6 +512,7 @@ const botones = ['btnMesas','btnNuevaComanda','btnMisComandas','btnSeguimiento']
 const destinos = new Map([['admin','admin.html'],['cocina','cocina.html']]);
 const activos = [ESTADOS_COMANDA.PENDIENTE, ESTADOS_COMANDA.PREPARANDO, ESTADOS_COMANDA.LISTA];
 let mesas = [], comandas = [], uid = null, version = 0, modulo = '', escuchas = [], guardando = false;
+let liberando = new Set();
 let mesasOK = false, comandasOK = false, errorMesas = '', errorComandas = '';
 const dinero = n => 'S/ ' + Number(n || 0).toFixed(2);
 function nodo(tag, texto, clase) {
@@ -521,6 +527,7 @@ function boton(texto, accion) {
 function aviso(texto) { $('estadoConexion').textContent = texto; }
 function limpiar() {
     for (const cancelar of escuchas.splice(0)) cancelar();
+    liberando = new Set();
     uid = null; mesas = []; comandas = []; mesasOK = comandasOK = false;
     errorMesas = errorComandas = ''; modulo = ''; guardando = false;
     contenido.replaceChildren(); contenido.hidden = true; actualizarIndicadores();
@@ -551,10 +558,51 @@ function mostrarMesas() {
         const card = nodo('article',null,'mesa-card');
         if (Object.values(ESTADOS_MESA).includes(m.estado)) card.classList.add(m.estado);
         card.append(nodo('h3',nombreMesa(m)),nodo('p',m.estado || 'Sin estado'));
-        if (disponible(m)) card.append(boton('Registrar pedido',() => abrir('nueva',m.id)));
+        const contador = m.comandasActivas;
+        const valido = Number.isSafeInteger(contador) && contador >= 0;
+        card.append(nodo('div', valido ? String(contador) : '—', 'mesa-contador'),
+                    nodo('p', 'Comandas activas', 'mesa-nota'));
+        const acciones = nodo('div', null, 'mesa-acciones');
+        if (disponible(m)) {
+            const registrar = boton('Registrar pedido', () => abrir('nueva', m.id));
+            registrar.disabled = liberando.has(m.id);
+            acciones.append(registrar);
+        }
+        if (m.estado === ESTADOS_MESA.OCUPADA) {
+            const liberar = boton('Liberar mesa', () => solicitarLiberacion(m.id));
+            liberar.classList.add('liberar');
+            liberar.disabled = !valido || contador !== 0 || liberando.has(m.id);
+            acciones.append(liberar);
+            if (!valido) card.append(nodo('p', 'Contador no válido. Requiere revisión.', 'mesa-nota'));
+            else if (contador > 0) card.append(nodo('p', 'Hay pedidos activos.', 'mesa-nota'));
+        }
+        card.append(acciones);
         lista.append(card);
     }
     contenido.append(lista);
+}
+async function solicitarLiberacion(idMesa) {
+    if (!uid || !mesasOK || liberando.has(idMesa)) return;
+    const mesa = mesas.find(m => m.id === idMesa);
+    if (!mesa || mesa.estado !== ESTADOS_MESA.OCUPADA || mesa.comandasActivas !== 0) return;
+    if (!confirm('¿Confirmas que los clientes terminaron su atención y deseas liberar ' + nombreMesa(mesa) + '?')) return;
+    const v = version;
+    liberando.add(idMesa);
+    if (modulo === 'mesas') abrir('mesas');
+    let mensaje;
+    try {
+        await liberarMesa(idMesa);
+        mensaje = 'Mesa liberada correctamente.';
+    } catch (error) {
+        console.error(error);
+        mensaje = 'No se pudo liberar la mesa: ' + error.message;
+    } finally {
+        if (v === version) {
+            liberando.delete(idMesa);
+            if (modulo === 'mesas') abrir('mesas');
+            aviso(mensaje);
+        }
+    }
 }
 function formulario(idMesa) {
     const form = nodo('form',null,'formulario-comanda');
