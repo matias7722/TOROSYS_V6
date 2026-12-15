@@ -221,6 +221,123 @@
                 justify-content: space-between;
             }
         }
+        
+/* Botones de los módulos de atención */
+
+button.estado {
+    cursor: pointer;
+    font-family: inherit;
+    border: 1px solid #c9a227;
+    background: #30291b;
+    color: #e8c66a;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s;
+}
+
+button.estado:hover {
+    background: #c9a227;
+    color: #151515;
+}
+
+button.estado:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Contenedor dinámico de los módulos */
+
+#contenidoModulo {
+    margin-top: 25px;
+    margin-bottom: 25px;
+    padding: 24px;
+    background: #1c1c1c;
+    color: #f5f5f5;
+    border: 1px solid #383838;
+    border-radius: 12px;
+}
+
+#contenidoModulo[hidden] {
+    display: none;
+}
+
+#contenidoModulo h2 {
+    color: #e8c66a;
+    margin-bottom: 18px;
+}
+
+/* Distribución de las mesas */
+
+.lista-mesas {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.mesa-card {
+    background: #252525;
+    padding: 18px;
+    border-radius: 10px;
+    border: 2px solid #444;
+    text-align: center;
+}
+
+.mesa-card.libre {
+    border-color: #22c55e;
+}
+
+.mesa-card.ocupada {
+    border-color: #ef4444;
+}
+
+.mesa-card.reservada {
+    border-color: #eab308;
+}
+
+/* Formularios de comandas */
+
+.formulario-comanda {
+    display: grid;
+    gap: 15px;
+}
+
+#contenidoModulo input,
+#contenidoModulo select,
+#contenidoModulo textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    background: #252525;
+    color: #ffffff;
+    border: 1px solid #555;
+    border-radius: 8px;
+    font-family: inherit;
+}
+
+/* Tarjetas de pedidos */
+
+.comanda-card {
+    background: #252525;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid #444;
+    border-radius: 10px;
+}
+
+/* Adaptación a dispositivos móviles */
+
+@media (max-width: 600px) {
+    #contenidoModulo {
+        padding: 15px;
+    }
+
+    .lista-mesas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
     </style>
 </head>
 
@@ -273,104 +390,88 @@
 
             </section>
 
-            <section class="indicadores">
 
-                <article class="indicador">
-                    <h3>Mesas disponibles</h3>
-                    <div class="numero verde">—</div>
-                </article>
+<section class="indicadores">
 
-                <article class="indicador">
-                    <h3>Mesas ocupadas</h3>
-                    <div class="numero amarillo">—</div>
-                </article>
+    <article class="indicador">
+        <h3>Mesas disponibles</h3>
+        <div class="numero verde" id="mesasDisponibles">—</div>
+    </article>
 
-                <article class="indicador">
-                    <h3>Comandas activas</h3>
-                    <div class="numero azul">—</div>
-                </article>
+    <article class="indicador">
+        <h3>Mesas ocupadas</h3>
+        <div class="numero amarillo" id="mesasOcupadas">—</div>
+    </article>
 
-                <article class="indicador">
-                    <h3>Pedidos listos</h3>
-                    <div class="numero dorado">—</div>
-                </article>
+    <article class="indicador">
+        <h3>Comandas activas</h3>
+        <div class="numero azul" id="comandasActivas">—</div>
+    </article>
 
-            </section>
+    <article class="indicador">
+        <h3>Pedidos listos</h3>
+        <div class="numero dorado" id="pedidosListos">—</div>
+    </article>
+
+</section>
 
             <h2>Módulos de atención</h2>
 
-            <section class="modulos">
 
-                <article class="tarjeta">
+<section class="modulos">
 
-                    <div class="icono">🪑</div>
+    <article class="tarjeta">
+        <div class="icono">🪑</div>
+        <h3>Gestión de mesas</h3>
+        <p>
+            Consulta la disponibilidad y el estado
+            de las mesas del restaurante.
+        </p>
+        <button type="button" class="estado" id="btnMesas">
+            Gestionar mesas
+        </button>
+    </article>
 
-                    <h3>Gestión de mesas</h3>
+    <article class="tarjeta">
+        <div class="icono">📝</div>
+        <h3>Nueva comanda</h3>
+        <p>
+            Registra los productos solicitados
+            por los clientes y envía sus pedidos
+            a cocina.
+        </p>
+        <button type="button" class="estado" id="btnNuevaComanda">
+            Registrar comanda
+        </button>
+    </article>
 
-                    <p>
-                        Consulta la disponibilidad y el estado
-                        de las mesas del restaurante.
-                    </p>
+    <article class="tarjeta">
+        <div class="icono">🍽️</div>
+        <h3>Mis comandas</h3>
+        <p>
+            Consulta las comandas registradas
+            durante la atención.
+        </p>
+        <button type="button" class="estado" id="btnMisComandas">
+            Ver comandas
+        </button>
+    </article>
 
-                    <span class="estado">
-                        Pendiente de integración
-                    </span>
+    <article class="tarjeta">
+        <div class="icono">🔔</div>
+        <h3>Seguimiento de pedidos</h3>
+        <p>
+            Consulta los pedidos pendientes,
+            en preparación y listos para entregar.
+        </p>
+        <button type="button" class="estado" id="btnSeguimiento">
+            Ver pedidos
+        </button>
+    </article>
 
-                </article>
+</section>
 
-                <article class="tarjeta">
-
-                    <div class="icono">📝</div>
-
-                    <h3>Nueva comanda</h3>
-
-                    <p>
-                        Registra los productos solicitados
-                        por los clientes y envía sus pedidos
-                        a cocina.
-                    </p>
-
-                    <span class="estado">
-                        Pendiente de integración
-                    </span>
-
-                </article>
-
-                <article class="tarjeta">
-
-                    <div class="icono">🍽️</div>
-
-                    <h3>Mis comandas</h3>
-
-                    <p>
-                        Consulta las comandas registradas
-                        durante la atención.
-                    </p>
-
-                    <span class="estado">
-                        Pendiente de integración
-                    </span>
-
-                </article>
-
-                <article class="tarjeta">
-
-                    <div class="icono">🔔</div>
-
-                    <h3>Seguimiento de pedidos</h3>
-
-                    <p>
-                        Consulta los pedidos pendientes,
-                        en preparación y listos para entregar.
-                    </p>
-
-                    <span class="estado">
-                        Pendiente de integración
-                    </span>
-
-                </article>
-
-            </section>
+<section id="contenidoModulo" hidden></section>
 
             <section class="aviso">
 
@@ -401,6 +502,21 @@
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
+// Módulo de gestión de mesas
+import {
+    ESTADOS_MESA,
+    obtenerMesas
+} from "./js/mesas.js";
+
+// Módulo de gestión de comandas
+import {
+    ESTADOS_COMANDA,
+    crearComanda,
+    obtenerComandas,
+    escucharComandas,
+    actualizarEstadoComanda
+} from "./js/comandas.js";
+
         const panel = document.getElementById("panel");
 
         const verificacion =
@@ -414,12 +530,71 @@
 
         const btnSalir =
             document.getElementById("btnSalir");
+// Indicadores del panel del mozo
+const mesasDisponibles =
+    document.getElementById("mesasDisponibles");
 
+const mesasOcupadas =
+    document.getElementById("mesasOcupadas");
+
+const comandasActivas =
+    document.getElementById("comandasActivas");
+
+const pedidosListos =
+    document.getElementById("pedidosListos");
+
+// Botones de los módulos
+const btnMesas =
+    document.getElementById("btnMesas");
+
+const btnNuevaComanda =
+    document.getElementById("btnNuevaComanda");
+
+const btnMisComandas =
+    document.getElementById("btnMisComandas");
+
+const btnSeguimiento =
+    document.getElementById("btnSeguimiento");
+
+// Contenedor dinámico
+const contenidoModulo =
+    document.getElementById("contenidoModulo");
+
+// Datos del panel
+let mesasActuales = [];
+let comandasActuales = [];
+let cancelarEscuchaComandas = null;
         const destinos = new Map([
             ["admin", "admin.html"],
             ["cocina", "cocina.html"]
         ]);
+// Actualizar indicadores del panel
+function actualizarIndicadores() {
 
+    mesasDisponibles.textContent =
+        mesasActuales.filter(
+            mesa => mesa.estado === ESTADOS_MESA.LIBRE
+        ).length;
+
+    mesasOcupadas.textContent =
+        mesasActuales.filter(
+            mesa => mesa.estado === ESTADOS_MESA.OCUPADA
+        ).length;
+
+    comandasActivas.textContent =
+        comandasActuales.filter(
+            comanda =>
+                comanda.estado === ESTADOS_COMANDA.PENDIENTE ||
+                comanda.estado === ESTADOS_COMANDA.PREPARANDO ||
+                comanda.estado === ESTADOS_COMANDA.LISTA
+        ).length;
+
+    pedidosListos.textContent =
+        comandasActuales.filter(
+            comanda => comanda.estado === ESTADOS_COMANDA.LISTA
+        ).length;
+
+}
         onAuthStateChanged(auth, async (usuario) => {
 
             panel.hidden = true;
