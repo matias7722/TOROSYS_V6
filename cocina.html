@@ -1,593 +1,72 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>TOROSYS V6.0 | Panel de cocina</title>
-
-    <style>
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #111827;
-            color: #ffffff;
-        }
-
-        header {
-            background: #1f2937;
-            padding: 20px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            border-bottom: 2px solid #d4a34c;
-        }
-
-        header h1 {
-            color: #d4a34c;
-            font-size: 26px;
-            margin: 0;
-        }
-
-        header p {
-            color: #9ca3af;
-            font-size: 14px;
-            margin: 6px 0 0;
-        }
-
-        .usuario {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .rol {
-            background: #92400e;
-            color: #fde68a;
-            padding: 8px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        button {
-            border: none;
-            border-radius: 8px;
-            padding: 12px 18px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-
-        .salir {
-            background: #dc2626;
-            color: white;
-        }
-
-        .salir:hover {
-            background: #b91c1c;
-        }
-
-        main {
-            max-width: 1400px;
-            margin: auto;
-            padding: 30px 20px;
-        }
-
-        .bienvenida {
-            background: #1f2937;
-            padding: 25px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            border-left: 4px solid #d4a34c;
-        }
-
-        .bienvenida h2 {
-            color: #d4a34c;
-            margin-top: 0;
-        }
-
-        .bienvenida p {
-            color: #d1d5db;
-            line-height: 1.6;
-        }
-
-        .indicadores {
-            display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(180px, 1fr));
-            gap: 15px;
-            margin-bottom: 30px;
-        }
-
-        .indicador {
-            background: #1f2937;
-            padding: 22px;
-            border-radius: 12px;
-            text-align: center;
-        }
-
-        .indicador h3 {
-            color: #9ca3af;
-            font-size: 14px;
-            margin: 0 0 15px;
-        }
-
-        .numero {
-            font-size: 32px;
-            font-weight: bold;
-        }
-
-        .amarillo {
-            color: #fbbf24;
-        }
-
-        .azul {
-            color: #60a5fa;
-        }
-
-        .verde {
-            color: #34d399;
-        }
-
-        .dorado {
-            color: #d4a34c;
-        }
-
-        .tablero {
-            display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-        }
-
-        .columna {
-            background: #1f2937;
-            border-radius: 12px;
-            padding: 20px;
-            min-height: 280px;
-            border: 1px solid #374151;
-        }
-
-        .pendientes {
-            border-top: 4px solid #fbbf24;
-        }
-
-        .preparacion {
-            border-top: 4px solid #60a5fa;
-        }
-
-        .listos {
-            border-top: 4px solid #34d399;
-        }
-
-        .columna h3 {
-            margin-top: 0;
-            font-size: 18px;
-        }
-
-        .descripcion {
-            color: #9ca3af;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .vacio {
-            text-align: center;
-            padding: 30px 15px;
-            border: 1px dashed #4b5563;
-            border-radius: 10px;
-            margin-top: 20px;
-            color: #9ca3af;
-            font-size: 14px;
-        }
-
-        .icono {
-            font-size: 35px;
-            margin-bottom: 12px;
-        }
-
-        .aviso {
-            margin-top: 30px;
-            padding: 18px;
-            background: #1f2937;
-            border-radius: 10px;
-            color: #9ca3af;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        footer {
-            text-align: center;
-            color: #9ca3af;
-            font-size: 12px;
-            padding: 25px;
-        }
-
-        #verificacion {
-            text-align: center;
-            padding: 80px 20px;
-            color: #d4a34c;
-        }
-
-        @media (max-width: 600px) {
-
-            header {
-                padding: 18px;
-            }
-
-            header h1 {
-                font-size: 22px;
-            }
-
-            main {
-                padding: 20px 15px;
-            }
-
-            .usuario {
-                width: 100%;
-                justify-content: space-between;
-            }
-
-        }
-
-    </style>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOROSYS V6.0 | Panel de cocina</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#111827;color:#fff} header{background:#1f2937;padding:20px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;border-bottom:2px solid #d4a34c} header h1{color:#d4a34c;font-size:26px;margin:0} header p{color:#9ca3af;font-size:14px;margin:6px 0 0}.usuario{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.rol{background:#92400e;color:#fde68a;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:bold}button{border:0;border-radius:8px;padding:12px 18px;font-weight:bold;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.salir{background:#dc2626;color:white}main{max-width:1400px;margin:auto;padding:30px 20px}.bienvenida,.indicador,.columna,.aviso{background:#1f2937;border-radius:12px}.bienvenida{padding:25px;margin-bottom:25px;border-left:4px solid #d4a34c}.bienvenida h2{color:#d4a34c;margin-top:0}.bienvenida p{color:#d1d5db;line-height:1.6}.indicadores,.tablero{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.indicadores{margin-bottom:30px}.indicador{padding:22px;text-align:center}.indicador h3{color:#9ca3af;font-size:14px;margin:0 0 15px}.numero{font-size:32px;font-weight:bold}.amarillo{color:#fbbf24}.azul{color:#60a5fa}.verde{color:#34d399}.dorado{color:#d4a34c}.tablero{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}.columna{padding:20px;min-height:280px;border:1px solid #374151}.pendientes{border-top:4px solid #fbbf24}.preparacion{border-top:4px solid #60a5fa}.listos{border-top:4px solid #34d399}.columna h3{margin-top:0}.descripcion,.aviso,.vacio{color:#9ca3af;font-size:14px;line-height:1.6}.vacio{padding:30px 15px;border:1px dashed #4b5563;border-radius:10px;text-align:center}.aviso{margin-top:30px;padding:18px}footer{text-align:center;color:#9ca3af;font-size:12px;padding:25px}#verificacion{text-align:center;padding:80px 20px;color:#d4a34c}.pedido{background:#111827;border:1px solid #374151;border-radius:10px;padding:16px;margin-top:12px;overflow-wrap:anywhere}.pedido h4{margin:0 0 10px;color:#d4a34c}.pedido ul{padding-left:20px}.accion{background:#d4a34c;color:#111827;width:100%}#mensaje{color:#d1d5db;min-height:24px}.error{color:#fca5a5!important}@media(max-width:600px){header{padding:18px}main{padding:20px 15px}.usuario{width:100%;justify-content:space-between}.tablero{grid-template-columns:1fr}}
+</style>
 </head>
-
 <body>
-
-    <div id="verificacion">
-        Verificando acceso autorizado...
-    </div>
-
-    <div id="panel" hidden>
-
-        <header>
-
-            <div>
-
-                <h1>TOROSYS V6.0</h1>
-
-                <p>
-                    Restaurante TOROTORO | Área de cocina
-                </p>
-
-            </div>
-
-            <div class="usuario">
-
-                <span id="nombreUsuario">
-                    Cocina
-                </span>
-
-                <span class="rol">
-                    COCINA
-                </span>
-
-                <button class="salir" id="btnSalir">
-                    Cerrar sesión
-                </button>
-
-            </div>
-
-        </header>
-
-        <main>
-
-            <section class="bienvenida">
-
-                <h2 id="saludo">
-                    Bienvenido al panel de cocina
-                </h2>
-
-                <p>
-                    Gestiona las comandas enviadas por los
-                    mozos, organiza la preparación de los
-                    pedidos y comunica su disponibilidad
-                    para la entrega al cliente.
-                </p>
-
-            </section>
-
-            <section class="indicadores">
-
-                <article class="indicador">
-
-                    <h3>Pedidos pendientes</h3>
-
-                    <div id="totalPendientes"
-                         class="numero amarillo">
-                        —
-                    </div>
-
-                </article>
-
-                <article class="indicador">
-
-                    <h3>En preparación</h3>
-
-                    <div id="totalPreparacion"
-                         class="numero azul">
-                        —
-                    </div>
-
-                </article>
-
-                <article class="indicador">
-
-                    <h3>Pedidos listos</h3>
-
-                    <div id="totalListos"
-                         class="numero verde">
-                        —
-                    </div>
-
-                </article>
-
-                <article class="indicador">
-
-                    <h3>Total de comandas</h3>
-
-                    <div id="totalComandas"
-                         class="numero dorado">
-                        —
-                    </div>
-
-                </article>
-
-            </section>
-
-            <h2>Tablero de comandas</h2>
-
-            <section class="tablero">
-
-                <article class="columna pendientes">
-
-                    <h3 class="amarillo">
-                        🕒 Pendientes
-                    </h3>
-
-                    <p class="descripcion">
-                        Comandas recibidas que todavía
-                        no han iniciado su preparación.
-                    </p>
-
-                    <div id="listaPendientes">
-
-                        <div class="vacio">
-
-                            <div class="icono">📋</div>
-
-                            Pendiente de integración
-                            con Firestore.
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-                <article class="columna preparacion">
-
-                    <h3 class="azul">
-                        🍳 En preparación
-                    </h3>
-
-                    <p class="descripcion">
-                        Pedidos que están siendo
-                        preparados por el personal
-                        de cocina.
-                    </p>
-
-                    <div id="listaPreparacion">
-
-                        <div class="vacio">
-
-                            <div class="icono">👨‍🍳</div>
-
-                            Pendiente de integración
-                            con Firestore.
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-                <article class="columna listos">
-
-                    <h3 class="verde">
-                        ✓ Listos
-                    </h3>
-
-                    <p class="descripcion">
-                        Pedidos preparados y disponibles
-                        para su entrega por el mozo.
-                    </p>
-
-                    <div id="listaListos">
-
-                        <div class="vacio">
-
-                            <div class="icono">🍽️</div>
-
-                            Pendiente de integración
-                            con Firestore.
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-            </section>
-
-            <section class="aviso">
-
-                TOROSYS V6.0 — Sprint 3.
-                Panel de cocina con autenticación
-                y control de acceso por rol.
-
-            </section>
-
-        </main>
-
-        <footer>
-
-            © 2026 TOROSYS V6.0 — TOROTORO
-
-        </footer>
-
-    </div>
-
-    <script type="module">
-
-        import { auth } from "./js/firebase-config.js";
-
-        import {
-            obtenerPerfil,
-            cerrarSesion
-        } from "./js/auth.js";
-
-        import {
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-        const panel =
-            document.getElementById("panel");
-
-        const verificacion =
-            document.getElementById("verificacion");
-
-        const nombreUsuario =
-            document.getElementById("nombreUsuario");
-
-        const saludo =
-            document.getElementById("saludo");
-
-        const btnSalir =
-            document.getElementById("btnSalir");
-
-        const destinos = new Map([
-            ["admin", "admin.html"],
-            ["mozo", "mozo.html"]
-        ]);
-
-        onAuthStateChanged(auth, async (usuario) => {
-
-            panel.hidden = true;
-            verificacion.hidden = false;
-
-            if (!usuario) {
-
-                window.location.replace("index.html");
-
-                return;
-
-            }
-
-            try {
-
-                const perfil =
-                    await obtenerPerfil(usuario.uid);
-
-                if (auth.currentUser?.uid !== usuario.uid) {
-
-                    return;
-
-                }
-
-                if (perfil.activo !== true) {
-
-                    await cerrarSesion();
-
-                    return;
-
-                }
-
-                if (perfil.rol !== "cocina") {
-
-                    const destino =
-                        destinos.get(perfil.rol);
-
-                    if (destino) {
-
-                        window.location.replace(destino);
-
-                    } else {
-
-                        await cerrarSesion();
-
-                    }
-
-                    return;
-
-                }
-
-                nombreUsuario.textContent =
-                    perfil.nombre || "Cocina";
-
-                saludo.textContent =
-                    "Bienvenido, " +
-                    (perfil.nombre || "Cocina");
-
-                verificacion.hidden = true;
-
-                panel.hidden = false;
-
-                console.log("Acceso autorizado: cocina");
-
-            } catch (error) {
-
-                console.error("Acceso denegado:", error);
-
-                if (auth.currentUser?.uid === usuario.uid) {
-
-                    await cerrarSesion();
-
-                }
-
-            }
-
-        });
-
-        btnSalir.addEventListener("click", async () => {
-
-            try {
-
-                btnSalir.disabled = true;
-
-                await cerrarSesion();
-
-            } catch (error) {
-
-                console.error(error);
-
-                alert("No se pudo cerrar la sesión.");
-
-                btnSalir.disabled = false;
-
-            }
-
-        });
-
-    </script>
-
+<div id="verificacion">Verificando acceso autorizado...</div>
+<div id="panel" hidden>
+<header><div><h1>TOROSYS V6.0</h1><p>Restaurante TOROTORO | Área de cocina</p></div><div class="usuario"><span id="nombreUsuario">Cocina</span><span class="rol">COCINA</span><button class="salir" id="btnSalir">Cerrar sesión</button></div></header>
+<main>
+<section class="bienvenida"><h2 id="saludo">Bienvenido al panel de cocina</h2><p>Gestiona las comandas enviadas por los mozos, organiza la preparación de los pedidos y comunica su disponibilidad para la entrega al cliente.</p></section>
+<section class="indicadores">
+<article class="indicador"><h3>Pedidos pendientes</h3><div id="totalPendientes" class="numero amarillo">—</div></article>
+<article class="indicador"><h3>En preparación</h3><div id="totalPreparacion" class="numero azul">—</div></article>
+<article class="indicador"><h3>Pedidos listos</h3><div id="totalListos" class="numero verde">—</div></article>
+<article class="indicador"><h3>Total de comandas activas</h3><div id="totalComandas" class="numero dorado">—</div></article>
+</section>
+<h2>Tablero de comandas</h2><p id="mensaje" role="status">Conectando con Firebase...</p>
+<section class="tablero">
+<article class="columna pendientes"><h3 class="amarillo">🕒 Pendientes</h3><p class="descripcion">Comandas recibidas que todavía no han iniciado su preparación.</p><div id="listaPendientes"></div></article>
+<article class="columna preparacion"><h3 class="azul">🍳 En preparación</h3><p class="descripcion">Pedidos que están siendo preparados por el personal de cocina.</p><div id="listaPreparacion"></div></article>
+<article class="columna listos"><h3 class="verde">✓ Listos</h3><p class="descripcion">Pedidos preparados y disponibles para su entrega por el mozo.</p><div id="listaListos"></div></article>
+</section><section class="aviso">TOROSYS V6.0 — Sprint 3. Panel de cocina con autenticación y seguimiento de comandas.</section>
+</main><footer>© 2026 TOROSYS V6.0 — TOROTORO</footer></div>
+<script type="module">
+import { auth } from './js/firebase-config.js';
+import { obtenerPerfil, cerrarSesion } from './js/auth.js';
+import { escucharComandasCocina, iniciarPreparacion, marcarComandaLista } from './js/cocina.js';
+import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+const $ = id => document.getElementById(id);
+let cancelarEscucha = null, generacion = 0;
+function mensaje(texto, error=false){$('mensaje').textContent=texto;$('mensaje').classList.toggle('error',error);}
+function elemento(tag,texto,clase){const el=document.createElement(tag);el.textContent=texto;if(clase)el.className=clase;return el;}
+function renderLista(id,comandas,accion,etiqueta){
+ const lista=$(id);lista.replaceChildren();
+ if(!comandas.length){lista.append(elemento('div','No hay pedidos en este estado.','vacio'));return;}
+ const ordenadas=[...comandas].sort((a,b)=>(a.creadoEn?.seconds??0)-(b.creadoEn?.seconds??0));
+ for(const c of ordenadas){
+  const tarjeta=elemento('div','','pedido');
+  const mesa=String(c.idMesa??'');const coincidencia=/^mesa_(\d+)$/.exec(mesa);
+  tarjeta.append(elemento('h4',coincidencia?'Mesa '+Number(coincidencia[1]):mesa||'Mesa sin identificar'));
+  tarjeta.append(elemento('p','Comanda: '+c.id));
+  const ul=document.createElement('ul');for(const p of (Array.isArray(c.productos)?c.productos:[])){ul.append(elemento('li',`${p.cantidad} × ${p.nombre}`));}tarjeta.append(ul);
+  if(c.observaciones)tarjeta.append(elemento('p','Observaciones: '+c.observaciones));
+  if(accion){const btn=elemento('button',etiqueta,'accion');btn.type='button';btn.addEventListener('click',async()=>{btn.disabled=true;try{await accion(c.id);}catch(e){console.error(e);mensaje('No se pudo actualizar: '+e.message,true);}finally{btn.disabled=false;}});tarjeta.append(btn);}
+  lista.append(tarjeta);
+ }
+}
+function mostrar({pendientes,preparando,listas}){
+ $('totalPendientes').textContent=pendientes.length;$('totalPreparacion').textContent=preparando.length;$('totalListos').textContent=listas.length;$('totalComandas').textContent=pendientes.length+preparando.length+listas.length;
+ renderLista('listaPendientes',pendientes,iniciarPreparacion,'Iniciar preparación');renderLista('listaPreparacion',preparando,marcarComandaLista,'Marcar como listo');renderLista('listaListos',listas);mensaje('Comandas recibidas desde Firebase.');
+}
+function errorEscucha(e){console.error(e);mensaje('Error al consultar comandas: '+e.message,true);for(const id of ['totalPendientes','totalPreparacion','totalListos','totalComandas'])$(id).textContent='—';for(const id of ['listaPendientes','listaPreparacion','listaListos'])$(id).replaceChildren();}
+onAuthStateChanged(auth,async usuario=>{
+ const turno=++generacion;if(cancelarEscucha){cancelarEscucha();cancelarEscucha=null;}$('panel').hidden=true;$('verificacion').hidden=false;
+ if(!usuario){location.replace('index.html');return;}
+ try{const perfil=await obtenerPerfil(usuario.uid);if(turno!==generacion||auth.currentUser?.uid!==usuario.uid)return;
+ if(!perfil||perfil.activo!==true){await cerrarSesion();return;}
+ if(perfil.rol!=='cocina'){const destino=new Map([['admin','admin.html'],['mozo','mozo.html']]).get(perfil.rol);if(destino)location.replace(destino);else await cerrarSesion();return;}
+ $('nombreUsuario').textContent=perfil.nombre||'Cocina';$('saludo').textContent='Bienvenido, '+(perfil.nombre||'Cocina');$('verificacion').hidden=true;$('panel').hidden=false;mensaje('Conectando con Firebase...');
+ try{const detener=await escucharComandasCocina(datos=>{if(turno===generacion)mostrar(datos);},e=>{if(turno===generacion)errorEscucha(e);});if(turno!==generacion)detener();else cancelarEscucha=detener;}catch(e){if(turno===generacion)errorEscucha(e);}
+ }catch(e){console.error(e);if(turno===generacion){$('verificacion').textContent='No se pudo verificar el acceso.';if(auth.currentUser?.uid===usuario.uid)await cerrarSesion();}}
+});
+$('btnSalir').addEventListener('click',async()=>{const btn=$('btnSalir');btn.disabled=true;try{await cerrarSesion();}catch(e){mensaje('No se pudo cerrar la sesión.',true);btn.disabled=false;}});
+</script>
 </body>
 </html>
