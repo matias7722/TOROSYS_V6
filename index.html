@@ -1,1 +1,251 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TOROSYS V6.0 | Iniciar sesión</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .marca {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .marca h1 {
+            color: #d4a34c;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .marca p {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        .login {
+            background: #1f2937;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px #00000040;
+        }
+
+        .login h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .descripcion {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            background: #111827;
+            border: 1px solid #4b5563;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #d4a34c;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #d4a34c;
+            color: #111827;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #e5b85e;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #mensaje {
+            color: #fca5a5;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .seguridad {
+            text-align: center;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="contenedor">
+
+        <header class="marca">
+            <h1>TOROSYS V6.0</h1>
+            <p>Sistema de Gestión del Restaurante TOROTORO</p>
+        </header>
+
+        <section class="login">
+
+            <h2>Bienvenido</h2>
+
+            <p class="descripcion">
+                Ingresa tus credenciales para continuar
+            </p>
+
+            <form id="formLogin">
+
+                <label for="correo">
+                    Correo electrónico
+                </label>
+
+                <input
+                    type="email"
+                    id="correo"
+                    placeholder="Ingrese su correo"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="contrasena">
+                    Contraseña
+                </label>
+
+                <input
+                    type="password"
+                    id="contrasena"
+                    placeholder="Ingrese su contraseña"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit" id="btnLogin">
+                    INICIAR SESIÓN
+                </button>
+
+                <p id="mensaje" role="alert"></p>
+
+            </form>
+
+            <p class="seguridad">
+                Acceso exclusivo para personal autorizado
+            </p>
+
+        </section>
+
+        <footer>
+            © 2026 TOROSYS V6.0 — TOROTORO
+        </footer>
+
+    </main>
+
+    <script type="module">
+
+        import { iniciarSesion } from "./js/auth.js";
+
+        const formulario = document.getElementById("formLogin");
+        const boton = document.getElementById("btnLogin");
+        const mensaje = document.getElementById("mensaje");
+
+        formulario.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const correo = document.getElementById("correo").value.trim();
+            const contrasena = document.getElementById("contrasena").value;
+
+            mensaje.textContent = "";
+            boton.disabled = true;
+            boton.textContent = "VERIFICANDO...";
+
+            try {
+
+                const perfil = await iniciarSesion(correo, contrasena);
+
+                const destinos = new Map([
+                    ["admin", "admin.html"],
+                    ["mozo", "mozo.html"],
+                    ["cocina", "cocina.html"]
+                ]);
+
+                const destino = destinos.get(perfil.rol);
+
+                if (!destino) {
+                    throw new Error("Rol no autorizado");
+                }
+
+                window.location.replace(destino);
+
+            } catch (error) {
+
+                console.error("Error de autenticación:", error);
+
+                mensaje.textContent =
+                    "No se pudo iniciar sesión. Verifica tus credenciales o consulta al administrador.";
+
+            } finally {
+
+                boton.disabled = false;
+                boton.textContent = "INICIAR SESIÓN";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
+
