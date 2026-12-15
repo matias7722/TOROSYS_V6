@@ -4,36 +4,50 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Verificar autenticación
+    // ========================================
+    // AUTENTICACIÓN Y CONTROL DE ROLES
+    // ========================================
+
     function autenticado() {
       return request.auth != null;
     }
 
-    // Obtener perfil del usuario
     function perfil() {
-      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+      return get(
+        /databases/$(database)/documents/usuarios/$(request.auth.uid)
+      ).data;
     }
 
-    // Verificar usuario activo
     function usuarioActivo() {
-      return autenticado() && perfil().activo == true;
+      return autenticado() &&
+        perfil().activo == true;
     }
 
-    // Verificar roles
     function esAdmin() {
-      return usuarioActivo() && perfil().rol == 'admin';
+      return usuarioActivo() &&
+        perfil().rol == 'admin';
     }
 
     function esMozo() {
-      return usuarioActivo() && perfil().rol == 'mozo';
+      return usuarioActivo() &&
+        perfil().rol == 'mozo';
     }
 
     function esCocina() {
-      return usuarioActivo() && perfil().rol == 'cocina';
+      return usuarioActivo() &&
+        perfil().rol == 'cocina';
     }
 
-    // Colección de usuarios
+    function personalAutorizado() {
+      return esAdmin() || esMozo() || esCocina();
+    }
+
+    // ========================================
+    // GESTIÓN DE USUARIOS
+    // ========================================
+
     match /usuarios/{uid} {
+
       allow get: if autenticado() &&
         (request.auth.uid == uid || esAdmin());
 
@@ -42,10 +56,177 @@ service cloud.firestore {
       allow create, update, delete: if esAdmin();
     }
 
-    // Denegar accesos no autorizados
+    // ========================================
+    // GESTIÓN DE MESAS
+    // ========================================
+
+    match /mesas/{idMesa} {
+
+      allow read: if personalAutorizado();
+
+      allow create, delete: if esAdmin();
+
+      allow update: if esAdmin() ||
+
+        (
+          esMozo() &&
+
+          request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly(['estado', 'actualizadoEn']) &&
+
+          resource.data.estado in [
+            'libre',
+            'ocupada'
+          ] &&
+
+          request.resource.data.estado == 'ocupada' &&
+
+          request.resource.data.actualizadoEn == request.time
+        );
+    }
+
+    // ========================================
+    // GESTIÓN DE COMANDAS
+    // ========================================
+
+    match /comandas/{idComanda} {
+
+      allow read: if personalAutorizado();
+
+      // Registrar una nueva comanda
+
+      allow create: if esMozo() &&
+
+        request.resource.data.keys().hasAll([
+          'idMesa',
+          'mozoId',
+          'productos',
+          'observaciones',
+          'total',
+          'estado',
+          'creadoEn',
+          'actualizadoEn'
+        ]) &&
+
+        request.resource.data.keys().hasOnly([
+          'idMesa',
+          'mozoId',
+          'productos',
+          'observaciones',
+          'total',
+          'estado',
+          'creadoEn',
+          'actualizadoEn'
+        ]) &&
+
+        request.resource.data.mozoId == request.auth.uid &&
+
+        request.resource.data.idMesa is string &&
+
+        request.resource.data.productos is list &&
+
+        request.resource.data.productos.size() > 0 &&
+
+        request.resource.data.observaciones is string &&
+
+        request.resource.data.total is number &&
+
+        request.resource.data.total >= 0 &&
+
+        request.resource.data.estado == 'pendiente' &&
+
+        request.resource.data.creadoEn == request.time &&
+
+        request.resource.data.actualizadoEn == request.time &&
+
+        get(
+          /databases/$(database)/documents/mesas/$(request.resource.data.idMesa)
+        ).data.estado in ['libre', 'ocupada'] &&
+
+        getAfter(
+          /databases/$(database)/documents/mesas/$(request.resource.data.idMesa)
+        ).data.estado == 'ocupada';
+
+      // Actualizar estado de una comanda
+
+      allow update: if
+
+        request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['estado', 'actualizadoEn']) &&
+
+        request.resource.data.actualizadoEn == request.time &&
+
+        (
+
+          // Cocina: pendiente a preparando
+
+          (
+            esCocina() &&
+            resource.data.estado == 'pendiente' &&
+            request.resource.data.estado == 'preparando'
+          )
+
+          ||
+
+          // Cocina: preparando a lista
+
+          (
+            esCocina() &&
+            resource.data.estado == 'preparando' &&
+            request.resource.data.estado == 'lista'
+          )
+
+          ||
+
+          // Mozo: lista a entregada
+
+          (
+            esMozo() &&
+            resource.data.mozoId == request.auth.uid &&
+            resource.data.estado == 'lista' &&
+            request.resource.data.estado == 'entregada'
+          )
+
+          ||
+
+          // Mozo: cancelar su comanda pendiente
+
+          (
+            esMozo() &&
+            resource.data.mozoId == request.auth.uid &&
+            resource.data.estado == 'pendiente' &&
+            request.resource.data.estado == 'cancelada'
+          )
+
+          ||
+
+          // Administrador: cancelar comanda
+
+          (
+            esAdmin() &&
+            resource.data.estado in [
+              'pendiente',
+              'preparando'
+            ] &&
+            request.resource.data.estado == 'cancelada'
+          )
+
+        );
+
+      // Proteger historial de comandas
+
+      allow delete: if false;
+    }
+
+    // ========================================
+    // DENEGAR ACCESOS NO AUTORIZADOS
+    // ========================================
+
     match /{document=**} {
       allow read, write: if false;
     }
+
   }
 }
-
