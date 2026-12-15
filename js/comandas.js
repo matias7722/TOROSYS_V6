@@ -148,14 +148,12 @@ export async function crearComanda(
             actualizadoEn: serverTimestamp()
         });
 
-        transaccion.update(referenciaMesa, {
-            estado: ESTADOS_MESA.OCUPADA,
-            comandasActivas: comandasActivas + 1,
-            actualizadoEn: serverTimestamp()
-        });
-
-    });
-
+transaccion.update(referenciaMesa, {
+    estado: ESTADOS_MESA.OCUPADA,
+    comandasActivas: comandasActivas + 1,
+    ultimaComandaId: referenciaComanda.id,
+    actualizadoEn: serverTimestamp()
+});
     return referenciaComanda.id;
 
 }
@@ -327,15 +325,16 @@ export async function actualizarEstadoComanda(
             actualizadoEn: serverTimestamp()
         });
 
-        // Actualizar el contador de la mesa
-        if (finalizaComanda) {
+// Actualizar el contador de la mesa
+if (finalizaComanda) {
 
-            transaccion.update(referenciaMesa, {
-                comandasActivas: nuevoContador,
-                actualizadoEn: serverTimestamp()
-            });
+    transaccion.update(referenciaMesa, {
+        comandasActivas: nuevoContador,
+        ultimaComandaId: idComanda,
+        actualizadoEn: serverTimestamp()
+    });
 
-        }
+}
 
     });
 
