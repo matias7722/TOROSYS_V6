@@ -35,6 +35,24 @@ const TRANSICIONES = Object.freeze({
     cancelada: []
 });
 
+// Validar contador de comandas activas
+function validarContadorMesa(mesa) {
+
+    const contador = mesa.comandasActivas;
+
+    if (
+        !Number.isSafeInteger(contador) ||
+        contador < 0
+    ) {
+        throw new Error(
+            "El contador de comandas activas de la mesa no es válido."
+        );
+    }
+
+    return contador;
+
+}
+
 // Registrar una nueva comanda
 export async function crearComanda(
     idMesa,
@@ -101,13 +119,22 @@ export async function crearComanda(
             throw new Error("La mesa no existe.");
         }
 
-        const estadoMesa = mesa.data().estado;
+        const datosMesa = mesa.data();
+
+        const estadoMesa = datosMesa.estado;
 
         if (
             estadoMesa !== ESTADOS_MESA.LIBRE &&
             estadoMesa !== ESTADOS_MESA.OCUPADA
         ) {
             throw new Error("La mesa no está disponible.");
+        }
+
+        const comandasActivas =
+            validarContadorMesa(datosMesa);
+
+        if (auth.currentUser?.uid !== usuario.uid) {
+            throw new Error("La sesión del usuario ha cambiado.");
         }
 
         transaccion.set(referenciaComanda, {
@@ -123,6 +150,7 @@ export async function crearComanda(
 
         transaccion.update(referenciaMesa, {
             estado: ESTADOS_MESA.OCUPADA,
+            comandasActivas: comandasActivas + 1,
             actualizadoEn: serverTimestamp()
         });
 
@@ -220,8 +248,14 @@ export async function actualizarEstadoComanda(
     nuevoEstado
 ) {
 
-    if (!auth.currentUser) {
+    const usuario = auth.currentUser;
+
+    if (!usuario) {
         throw new Error("Usuario no autenticado.");
+    }
+
+    if (typeof idComanda !== "string" || !idComanda.trim()) {
+        throw new Error("Identificador de comanda no válido.");
     }
 
     if (!Object.values(ESTADOS_COMANDA).includes(nuevoEstado)) {
@@ -238,7 +272,9 @@ export async function actualizarEstadoComanda(
             throw new Error("La comanda no existe.");
         }
 
-        const estadoActual = snapshot.data().estado;
+        const comanda = snapshot.data();
+
+        const estadoActual = comanda.estado;
 
         const permitidos = TRANSICIONES[estadoActual] || [];
 
@@ -246,10 +282,60 @@ export async function actualizarEstadoComanda(
             throw new Error("Cambio de estado no permitido.");
         }
 
+        const finalizaComanda =
+            nuevoEstado === ESTADOS_COMANDA.ENTREGADA ||
+            nuevoEstado === ESTADOS_COMANDA.CANCELADA;
+
+        let referenciaMesa = null;
+        let nuevoContador = null;
+
+        // Consultar la mesa antes de realizar escrituras
+        if (finalizaComanda) {
+
+            referenciaMesa = doc(
+                db,
+                "mesas",
+                comanda.idMesa
+            );
+
+            const mesa = await transaccion.get(referenciaMesa);
+
+            if (!mesa.exists()) {
+                throw new Error("La mesa asociada no existe.");
+            }
+
+            const comandasActivas =
+                validarContadorMesa(mesa.data());
+
+            if (comandasActivas <= 0) {
+                throw new Error(
+                    "Inconsistencia en el contador de comandas activas."
+                );
+            }
+
+            nuevoContador = comandasActivas - 1;
+
+        }
+
+        if (auth.currentUser?.uid !== usuario.uid) {
+            throw new Error("La sesión del usuario ha cambiado.");
+        }
+
+        // Actualizar la comanda
         transaccion.update(referencia, {
             estado: nuevoEstado,
             actualizadoEn: serverTimestamp()
         });
+
+        // Actualizar el contador de la mesa
+        if (finalizaComanda) {
+
+            transaccion.update(referenciaMesa, {
+                comandasActivas: nuevoContador,
+                actualizadoEn: serverTimestamp()
+            });
+
+        }
 
     });
 
