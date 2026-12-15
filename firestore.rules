@@ -1,1 +1,51 @@
 
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Verificar autenticación
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    // Obtener perfil del usuario
+    function perfil() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    // Verificar usuario activo
+    function usuarioActivo() {
+      return autenticado() && perfil().activo == true;
+    }
+
+    // Verificar roles
+    function esAdmin() {
+      return usuarioActivo() && perfil().rol == 'admin';
+    }
+
+    function esMozo() {
+      return usuarioActivo() && perfil().rol == 'mozo';
+    }
+
+    function esCocina() {
+      return usuarioActivo() && perfil().rol == 'cocina';
+    }
+
+    // Colección de usuarios
+    match /usuarios/{uid} {
+      allow get: if autenticado() &&
+        (request.auth.uid == uid || esAdmin());
+
+      allow list: if esAdmin();
+
+      allow create, update, delete: if esAdmin();
+    }
+
+    // Denegar accesos no autorizados
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
