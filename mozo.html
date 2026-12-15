@@ -1,1 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
+    <title>TOROSYS V6.0 | Panel del mozo</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: #ffffff;
+        }
+
+        header {
+            background: #1f2937;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 2px solid #d4a34c;
+        }
+
+        header h1 {
+            color: #d4a34c;
+            font-size: 26px;
+            margin: 0;
+        }
+
+        header p {
+            color: #9ca3af;
+            font-size: 14px;
+            margin: 6px 0 0;
+        }
+
+        .usuario {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .rol {
+            background: #065f46;
+            color: #a7f3d0;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .salir {
+            background: #dc2626;
+            color: white;
+        }
+
+        .salir:hover {
+            background: #b91c1c;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .bienvenida {
+            background: #1f2937;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 4px solid #d4a34c;
+        }
+
+        .bienvenida h2 {
+            margin-top: 0;
+            color: #d4a34c;
+        }
+
+        .bienvenida p {
+            color: #d1d5db;
+            line-height: 1.6;
+        }
+
+        .indicadores {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .indicador {
+            background: #1f2937;
+            padding: 22px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .indicador h3 {
+            color: #9ca3af;
+            font-size: 14px;
+            margin: 0 0 15px;
+        }
+
+        .numero {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .verde {
+            color: #34d399;
+        }
+
+        .amarillo {
+            color: #fbbf24;
+        }
+
+        .azul {
+            color: #60a5fa;
+        }
+
+        .dorado {
+            color: #d4a34c;
+        }
+
+        .modulos {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .tarjeta {
+            background: #1f2937;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #374151;
+        }
+
+        .tarjeta h3 {
+            color: #d4a34c;
+            margin-top: 0;
+        }
+
+        .tarjeta p {
+            color: #d1d5db;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .icono {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #374151;
+            color: #d1d5db;
+            font-size: 12px;
+        }
+
+        .aviso {
+            margin-top: 30px;
+            padding: 18px;
+            background: #1f2937;
+            border-radius: 10px;
+            color: #9ca3af;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 12px;
+            padding: 25px;
+        }
+
+        #verificacion {
+            text-align: center;
+            padding: 80px 20px;
+            color: #d4a34c;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px;
+            }
+
+            header h1 {
+                font-size: 22px;
+            }
+
+            main {
+                padding: 20px 15px;
+            }
+
+            .usuario {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="verificacion">
+        Verificando acceso autorizado...
+    </div>
+
+    <div id="panel" hidden>
+
+        <header>
+
+            <div>
+                <h1>TOROSYS V6.0</h1>
+                <p>Restaurante TOROTORO | Atención al cliente</p>
+            </div>
+
+            <div class="usuario">
+
+                <span id="nombreUsuario">
+                    Mozo
+                </span>
+
+                <span class="rol">
+                    MOZO
+                </span>
+
+                <button class="salir" id="btnSalir">
+                    Cerrar sesión
+                </button>
+
+            </div>
+
+        </header>
+
+        <main>
+
+            <section class="bienvenida">
+
+                <h2 id="saludo">
+                    Bienvenido al panel del mozo
+                </h2>
+
+                <p>
+                    Gestiona la atención de las mesas,
+                    registra comandas y realiza el seguimiento
+                    de los pedidos del restaurante.
+                </p>
+
+            </section>
+
+            <section class="indicadores">
+
+                <article class="indicador">
+                    <h3>Mesas disponibles</h3>
+                    <div class="numero verde">—</div>
+                </article>
+
+                <article class="indicador">
+                    <h3>Mesas ocupadas</h3>
+                    <div class="numero amarillo">—</div>
+                </article>
+
+                <article class="indicador">
+                    <h3>Comandas activas</h3>
+                    <div class="numero azul">—</div>
+                </article>
+
+                <article class="indicador">
+                    <h3>Pedidos listos</h3>
+                    <div class="numero dorado">—</div>
+                </article>
+
+            </section>
+
+            <h2>Módulos de atención</h2>
+
+            <section class="modulos">
+
+                <article class="tarjeta">
+
+                    <div class="icono">🪑</div>
+
+                    <h3>Gestión de mesas</h3>
+
+                    <p>
+                        Consulta la disponibilidad y el estado
+                        de las mesas del restaurante.
+                    </p>
+
+                    <span class="estado">
+                        Pendiente de integración
+                    </span>
+
+                </article>
+
+                <article class="tarjeta">
+
+                    <div class="icono">📝</div>
+
+                    <h3>Nueva comanda</h3>
+
+                    <p>
+                        Registra los productos solicitados
+                        por los clientes y envía sus pedidos
+                        a cocina.
+                    </p>
+
+                    <span class="estado">
+                        Pendiente de integración
+                    </span>
+
+                </article>
+
+                <article class="tarjeta">
+
+                    <div class="icono">🍽️</div>
+
+                    <h3>Mis comandas</h3>
+
+                    <p>
+                        Consulta las comandas registradas
+                        durante la atención.
+                    </p>
+
+                    <span class="estado">
+                        Pendiente de integración
+                    </span>
+
+                </article>
+
+                <article class="tarjeta">
+
+                    <div class="icono">🔔</div>
+
+                    <h3>Seguimiento de pedidos</h3>
+
+                    <p>
+                        Consulta los pedidos pendientes,
+                        en preparación y listos para entregar.
+                    </p>
+
+                    <span class="estado">
+                        Pendiente de integración
+                    </span>
+
+                </article>
+
+            </section>
+
+            <section class="aviso">
+
+                TOROSYS V6.0 — Sprint 3.
+                Panel de atención con autenticación
+                y control de acceso por rol.
+
+            </section>
+
+        </main>
+
+        <footer>
+            © 2026 TOROSYS V6.0 — TOROTORO
+        </footer>
+
+    </div>
+
+    <script type="module">
+
+        import { auth } from "./js/firebase-config.js";
+
+        import {
+            obtenerPerfil,
+            cerrarSesion
+        } from "./js/auth.js";
+
+        import {
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+        const panel = document.getElementById("panel");
+
+        const verificacion =
+            document.getElementById("verificacion");
+
+        const nombreUsuario =
+            document.getElementById("nombreUsuario");
+
+        const saludo =
+            document.getElementById("saludo");
+
+        const btnSalir =
+            document.getElementById("btnSalir");
+
+        const destinos = new Map([
+            ["admin", "admin.html"],
+            ["cocina", "cocina.html"]
+        ]);
+
+        onAuthStateChanged(auth, async (usuario) => {
+
+            panel.hidden = true;
+            verificacion.hidden = false;
+
+            if (!usuario) {
+
+                window.location.replace("index.html");
+                return;
+
+            }
+
+            try {
+
+                const perfil =
+                    await obtenerPerfil(usuario.uid);
+
+                if (perfil.activo !== true) {
+
+                    await cerrarSesion();
+                    return;
+
+                }
+
+                if (perfil.rol !== "mozo") {
+
+                    const destino =
+                        destinos.get(perfil.rol);
+
+                    if (destino) {
+
+                        window.location.replace(destino);
+
+                    } else {
+
+                        await cerrarSesion();
+
+                    }
+
+                    return;
+
+                }
+
+                if (auth.currentUser?.uid !== usuario.uid) {
+                    return;
+                }
+
+                nombreUsuario.textContent =
+                    perfil.nombre || "Mozo";
+
+                saludo.textContent =
+                    "Bienvenido, " + (perfil.nombre || "Mozo");
+
+                verificacion.hidden = true;
+                panel.hidden = false;
+
+                console.log("Acceso autorizado: mozo");
+
+            } catch (error) {
+
+                console.error("Acceso denegado:", error);
+
+                await cerrarSesion();
+
+            }
+
+        });
+
+        btnSalir.addEventListener("click", async () => {
+
+            try {
+
+                btnSalir.disabled = true;
+
+                await cerrarSesion();
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert("No se pudo cerrar la sesión.");
+
+                btnSalir.disabled = false;
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
